@@ -19,9 +19,21 @@ class DroneEnvironment(SARLEnvironment):
         if config.use_simulator not in [0, 1]:
             raise ValueError("use_simulator must be 0 (real drone) or 1 (simulator)")
 
-        # Instantiate the task
+        if config.simulator_backend not in ("gazebo", "mujoco"):
+            raise ValueError("simulator_backend must be gazebo or mujoco")
+
+        if config.simulator_backend == "mujoco" and not config.use_simulator:
+            raise ValueError("MuJoCo requires use_simulator=1")
+
+        task_options = {}
+        if config.simulator_backend == "mujoco":
+            task_options["simulator_backend"] = "mujoco"
+
+        # Instantiate the task.
         self.env = task_factory.make(
-            config.task, use_simulator=cast(Literal[0, 1], config.use_simulator)
+            config.task,
+            use_simulator=cast(Literal[0, 1], config.use_simulator),
+            **task_options,
         )
 
         self.set_seed(self.seed)
