@@ -126,3 +126,4 @@ class MARLDroneConfig(GymEnvironmentConfig):
     task: str
     use_simulator: int = 1  # 1 for simulator (DroneSim), 0 for real drone (Drone)
     num_agents: int
+    simulator_backend: str = "gazebo"

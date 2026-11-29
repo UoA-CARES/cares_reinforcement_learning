@@ -24,10 +24,24 @@ class MARLDroneEnvironment(MARLEnvironment):
         if config.use_simulator not in [0, 1]:
             raise ValueError("use_simulator must be 0 (real drone) or 1 (simulator)")
 
+        if config.simulator_backend not in ("gazebo", "mujoco"):
+            raise ValueError("Unknown simulator backend.")
+        if config.simulator_backend == "mujoco" and not config.use_simulator:
+            raise ValueError("MuJoCo requires use_simulator=1.")
+
+        task_options = {}
+        if config.simulator_backend == "mujoco":
+            if config.task != "marl_move_to_targets_2d":
+                raise ValueError(
+                    "MuJoCo MARL currently supports marl_move_to_targets_2d."
+                )
+            task_options["simulator_backend"] = "mujoco"
+
         self.env = task_factory.make(
             task_name=config.task,
             use_simulator=cast(Literal[0, 1], config.use_simulator),
             num_agents=config.num_agents,
+            **task_options,
         )
 
         self.possible_agents: list[str] = list(self.env.possible_agents)
