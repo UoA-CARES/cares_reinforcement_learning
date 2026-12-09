@@ -29,6 +29,12 @@ def build_parser() -> argparse.ArgumentParser:
     )
 
     parser.add_argument(
+        "--cares-registry",
+        action="store_true",
+        help="Use the CARES private Docker registry (130.216.238.2:5500).",
+    )
+
+    parser.add_argument(
         "--runtime",
         type=float,
         default=1.0,
@@ -117,9 +123,14 @@ def build_job(args: argparse.Namespace) -> Any:
 
     command = shlex.join(["cares-rl", args.command, *rl_args])
 
+    image = args.image
+
+    if args.cares_registry:
+        image = f"130.216.238.2:5500/{image}"
+
     return JobSpec(
         job_name=args.job_name,
-        image=args.image,
+        image=image,
         command=command,
         max_runtime_hours=args.runtime,
         resumable=args.resumable,
@@ -140,7 +151,7 @@ def main() -> None:
             return
 
         try:
-            from hpc_client.client import HPCClient
+            from hpc_client import HPCClient
         except ImportError as error:
             raise RuntimeError(
                 "HPC support is not installed. "
