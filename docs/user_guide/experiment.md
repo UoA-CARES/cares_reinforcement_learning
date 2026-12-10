@@ -343,7 +343,8 @@ cares-rl-hpc --image cares-rl:latest --runtime 12 train cli --gym openai --task 
 
 This submits a job to the scheduler with a maximum runtime of 12 hours, using the specified Docker image.
 
-The `--cares-registry` flag automatically prefixes the image with the CARES private Docker registry (`130.216.238.2:5500/`). Without this flag, the image is used exactly as specified.
+!!! tip "Docker Image Registry"
+    The CARES private Docker registry prefix (`130.216.238.2:5500/`) is applied automatically. Use `--no-cares-registry` to use the image exactly as specified.
 
 !!! tip "Skipping Interactive Prompts"
     The `--skip-prompts` argument is automatically included in the training command to prevent interactive prompts during HPC execution.
