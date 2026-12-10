@@ -29,10 +29,13 @@ def build_parser() -> argparse.ArgumentParser:
     )
 
     parser.add_argument(
-        "--cares-registry",
-        action="store_true",
-        help="Use the CARES private Docker registry (130.216.238.2:5500).",
+        "--no-cares-registry",
+        dest="cares_registry",
+        action="store_false",
+        help="Disable the CARES private Docker registry.",
     )
+
+    parser.set_defaults(cares_registry=True)
 
     parser.add_argument(
         "--runtime",
@@ -120,6 +123,9 @@ def build_job(args: argparse.Namespace) -> Any:
 
     if len(rl_args) == 1:
         raise ValueError("No CARES RL training arguments provided.")
+
+    if "--skip-prompts" not in rl_args:
+        rl_args.append("--skip-prompts")
 
     command = shlex.join(["cares-rl", args.command, *rl_args])
 
