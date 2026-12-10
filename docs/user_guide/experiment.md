@@ -312,6 +312,89 @@ cares-rl transfer --transfer_path <PATH_TO_MODEL_FOLDER> config --data_path ~/my
 !!! warning "CrossMARL"
     Generic transfer loading is not supported for `CrossMARL`. CrossMARL manages its fixed opponent/team models separately through their configured model paths.
 
+## HPC Cluster Training
+
+The `cares-rl-hpc` command provides an interface for submitting CARES RL training experiments to an HPC cluster using the [HPC Client](https://github.com/UoA-CARES/hpc-client). It allows experiments to be executed remotely using Docker containers while retaining the same training interface as the standard `cares-rl` command.
+
+The HPC scheduler manages job queuing, worker assignment, execution, and output collection. Currently, the HPC interface supports training using direct command-line arguments (`train cli`).
+
+!!! note "HPC Requirements"
+    The HPC cluster must have the [HPC Client](https://github.com/UoA-CARES/hpc-client) installed and configured.
+    
+    Docker images must contain the required CARES RL version and environment dependencies. Local files and configurations are not automatically transferred to the cluster.
+
+!!! warning "UoA CARES HPC Cluster"
+    The CARES HPC cluster is utilised by UoA researchers and students. Access is restricted to registered users with valid credentials. Please contact the CARES team for access information - this is not a public HPC cluster.
+
+### Submitting Training Jobs
+
+Training jobs use the same arguments as the standard `cares-rl train cli` command, with additional HPC-specific options provided before `train`.
+
+!!! note "Current Limitations"
+    The HPC interface currently supports `train cli` only. Configuration-file training (`train config`), evaluation, testing, transfer, and resume commands are not yet supported through `cares-rl-hpc`.
+
+    Docker images must contain the required CARES RL version and environment dependencies. Local files and configurations are not automatically transferred to the cluster.
+
+**Example: Submit a TD3 training experiment**
+
+```bash
+cares-rl-hpc --image cares-rl:latest --runtime 12 train cli --gym openai --task HalfCheetah-v4 TD3
+```
+
+This submits a job to the scheduler with a maximum runtime of 12 hours, using the specified Docker image.
+
+!!! tip "Docker Image Registry"
+    The CARES private Docker registry prefix (`130.216.238.2:5500/`) is applied automatically. Use `--no-cares-registry` to use the image exactly as specified.
+
+!!! tip "Skipping Interactive Prompts"
+    The `--skip-prompts` argument is automatically included in the training command to prevent interactive prompts during HPC execution.
+
+### HPC Configuration Options
+
+| Argument | Description |
+|---|---|
+| `--image` | Docker image to execute. |
+| `--no-cares-registry` | Disable the CARES private registry prefix to use an external image. |
+| `--runtime` | Maximum job runtime in hours (default: `1`). |
+| `--job-name` | Name of the submitted job (default: `cares-rl-training`). |
+| `--dataset` | Required NAS dataset. Can be specified multiple times. |
+| `--worker` | Restrict execution to specified worker IDs. Can be specified multiple times. |
+| `--resumable` | Mark the job as resumable by the HPC scheduler. |
+| `--dry-run` | Display the generated job specification without submitting it. |
+
+!!! tip "Default Docker Image"
+    The default image can be configured using the `CARES_RL_HPC_IMAGE` environment variable, avoiding the need to specify `--image` for every submission.
+
+    ```bash
+    export CARES_RL_HPC_IMAGE=cares-rl:latest
+    ```
+
+    By default, this resolves to `130.216.238.2:5500/cares-rl:latest`. Use `--no-cares-registry` to disable the private registry prefix.
+
+!!! warning "HPC Resumability"
+    The `--resumable` flag indicates that the HPC scheduler may interrupt and restart the job. CARES RL checkpoint restoration must be configured appropriately for training to resume rather than restart from the beginning. This is separate from the standard CARES RL `resume` command.
+
+### Inspecting and Managing Jobs
+
+The `--dry-run` option allows users to inspect the generated job specification before submission:
+
+```bash
+cares-rl-hpc --image cares-rl:latest --runtime 12 --dry-run train cli --gym openai --task HalfCheetah-v4 TD3
+```
+
+When submitted, the command returns the scheduler response, including the assigned job identifier.
+
+Submitted jobs can be monitored and managed using the existing HPC client:
+
+```bash
+hpc-client jobs
+hpc-client job <JOB_ID>
+hpc-client logs <JOB_ID>
+hpc-client wait <JOB_ID>
+hpc-client cancel <JOB_ID>
+```
+
+The scheduler manages execution and collection of training outputs, allowing results to be accessed after completion.
 
 ## Evaluating Models (evaluate)
 The `evaluate` command is used to re-run the evaluation phase of a completed or in-progress training run. This is useful for generating updated evaluation metrics, plots, or logs without re-running the entire training process. Evaluation uses the saved model evaluation checkpoints and configuration files from a previous run.
