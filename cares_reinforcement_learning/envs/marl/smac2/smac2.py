@@ -22,14 +22,19 @@ class SMAC2Environment(MARLEnvironment):
             "n_enemies": config.n_enemies,
             "team_gen": {
                 "dist_type": "weighted_teams",
-                "unit_types": ["marine"],
-                "weights": [1.0],
+                "unit_types": {
+                    "10gen_terran": ["marine", "marauder", "medivac"],
+                    "10gen_protoss": ["stalker", "zealot", "colossus"],
+                    "10gen_zerg": ["zergling", "hydralisk", "baneling"],
+                }[self.task],
+                "weights": [0.45, 0.45, 0.1],
+                "exception_unit_types": (["medivac"] if self.task == "10gen_terran" else []),
                 "observe": True,
             },
             "start_positions": {
                 "dist_type": "surrounded_and_reflect",
                 "p": 0.5,
-                "n_enemies": 3,
+                "n_enemies": config.n_enemies,
                 "map_x": 32,
                 "map_y": 32,
             },
@@ -114,7 +119,7 @@ class SMAC2Environment(MARLEnvironment):
     def set_seed(self, seed: int) -> None:
         self.env = StarCraftCapabilityEnvWrapper(
             capability_config=self.distribution_config,
-            map_name="10gen_terran",
+            map_name=self.task,
             debug=False,
             conic_fov=False,
             obs_own_pos=True,
