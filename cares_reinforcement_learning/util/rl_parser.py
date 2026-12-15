@@ -142,9 +142,9 @@ class RLParser:
                 default_value = None
 
             if model is TrainingConfig and name in RECORDING_ENV_VARS:
-                default_value = _environment_flag(
-                    RECORDING_ENV_VARS[name], int(default_value)
-                )
+                # Resolve environment fallbacks after parsing so an explicit CLI
+                # value is not blocked by an invalid environment value.
+                default_value = argparse.SUPPRESS
 
             # argparse type resolution
             arg_type = annotation_to_argparse_type(field.annotation)
@@ -158,6 +158,13 @@ class RLParser:
                 required=field.is_required(),  # type: ignore[arg-type]
                 nargs=nargs,
             )
+
+    @staticmethod
+    def _apply_recording_environment_defaults(args: dict[str, Any]) -> None:
+        for field_name, environment_name in RECORDING_ENV_VARS.items():
+            if field_name not in args:
+                default = int(TrainingConfig.model_fields[field_name].default)
+                args[field_name] = _environment_flag(environment_name, default)
 
     def _get_environment_parser(
         self,
@@ -311,9 +318,10 @@ class RLParser:
                 f"Arugements not being passed properly and have been left over: {rest}"
             )
 
-        args = Namespace(**vars(first_args), **vars(env_args), **vars(alg_args))
+        args = vars(Namespace(**vars(first_args), **vars(env_args), **vars(alg_args)))
+        self._apply_recording_environment_defaults(args)
 
-        return vars(args)
+        return args
 
     def _load_args_from_configs(self, data_path: str) -> dict[str, Any]:
         args: dict[str, Any] = {}
@@ -333,9 +341,7 @@ class RLParser:
                 config = json.load(f)
                 args.update(config)
 
-        for field_name, environment_name in RECORDING_ENV_VARS.items():
-            default = int(TrainingConfig.model_fields[field_name].default)
-            args.setdefault(field_name, _environment_flag(environment_name, default))
+        self._apply_recording_environment_defaults(args)
 
         print(f"Loaded args from {data_path}: {args}")
 
