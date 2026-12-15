@@ -38,6 +38,7 @@ class TrainingConfig(SubscriptableClass):
 
     number_eval_episodes: int = 10
     record_eval_video: int = 1
+    save_eval_models: int = 1
     eval_episodes_to_record: int = 1
 
     record_plot: int = 1

@@ -86,6 +86,8 @@ docker run --rm -it \
 
     Please see the [Experiment Guide](experiment.md) section for more details on using the `cares-rl` CLI.
 
+The Docker image sets `CARES_RECORD_EVAL_VIDEO=0` and `CARES_SAVE_EVAL_MODELS=0` to reduce output storage. Override either variable at container startup to enable that output; explicit CLI options or configuration-file values take precedence.
+
 
 The instructions below explain the full command for running the container with GPU support and mounting output directories.
 
