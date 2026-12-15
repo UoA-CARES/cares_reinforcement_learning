@@ -38,6 +38,7 @@ class Record:
         record_checkpoints: bool = False,
         checkpoint_interval: int = 1,
         logger: logging.Logger | None = None,
+        save_eval_models: bool = True,
     ) -> None:
         """
         Initializes the Record instance with directories, logging settings, and recording options.
@@ -47,6 +48,7 @@ class Record:
             task (str): The name of the task being performed.
             agent (Algorithm, optional): The reinforcement learning agent. Defaults to None.
             record_video (bool, optional): Whether to record videos during training/evaluation. Defaults to True.
+            save_eval_models (bool, optional): Whether to save a model snapshot for each evaluation. Defaults to True.
             record_plot (bool, optional): Whether to enable plotting. Defaults to True.
             plot_interval (int, optional): Interval (in episodes) at which to update plots. Defaults to 1.
             record_checkpoints (bool, optional): Whether to save checkpoints of the agent and memory buffer. Defaults to False.
@@ -72,6 +74,7 @@ class Record:
         self.eval_columns: list[str] = []
 
         self.record_video = record_video
+        self.save_eval_models = save_eval_models
         self.video: cv2.VideoWriter | None = None
 
         self.log_count = 0
@@ -363,10 +366,11 @@ class Record:
         if self.record_plot:
             self._plot_eval()
 
-        self.save_agent(
-            self.algorithm,
-            f"{logs['total_steps']}",
-        )
+        if self.save_eval_models:
+            self.save_agent(
+                self.algorithm,
+                f"{logs['total_steps']}",
+            )
 
     def save(self) -> None:
         self.logger.info("Saving final outputs")

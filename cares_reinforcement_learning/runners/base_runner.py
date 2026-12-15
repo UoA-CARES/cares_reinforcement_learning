@@ -130,6 +130,7 @@ class BaseRunner(ABC):
             task=self.env_config.task,
             agent=None,
             record_video=bool(self.training_config.record_eval_video),
+            save_eval_models=bool(self.training_config.save_eval_models),
             record_plot=bool(self.training_config.record_plot),
             plot_interval=self.training_config.plot_interval,
             record_checkpoints=bool(self.training_config.save_train_checkpoints),

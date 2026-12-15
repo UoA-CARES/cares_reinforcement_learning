@@ -3,6 +3,9 @@ FROM ubuntu:22.04
 ENV DEBIAN_FRONTEND=noninteractive
 ENV PYTHONUNBUFFERED=1
 ENV PYTHONDONTWRITEBYTECODE=1
+# Reduce container output size by default; set either variable to 1 to re-enable.
+ENV CARES_RECORD_EVAL_VIDEO=0
+ENV CARES_SAVE_EVAL_MODELS=0
 # CARES HPC output path for sending result back to the host machine
 ENV CARES_LOG_BASE_DIR=/workspace/output
 

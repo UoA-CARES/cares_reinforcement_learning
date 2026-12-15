@@ -116,6 +116,8 @@ The `train_config.json` provides the configuration parameters that setup the tra
     "number_eval_episodes": 10, 
     // Whether to record a video of the first evaluation episode
     "record_eval_video": 1, 
+    // Whether to save a model snapshot for each evaluation
+    "save_eval_models": 1,
 
     // Whether to record training checkpoints in order to resume training
     "save_train_checkpoints": 1,
@@ -126,6 +128,8 @@ The `train_config.json` provides the configuration parameters that setup the tra
     "display": 0 
 }
 ```
+
+Evaluation videos and per-evaluation model snapshots are enabled by default. The `CARES_RECORD_EVAL_VIDEO` and `CARES_SAVE_EVAL_MODELS` environment variables provide defaults when the corresponding CLI option or configuration-file value is not supplied. Set either variable to `0` to disable that output; explicit CLI/config settings take precedence. Disabling evaluation model snapshots does not disable best (`highest_reward`) or final model saves, or resumable training checkpoints.
 
 !!! tip "Training Configuration"
     The training configuration is found in the [Algorithm Configurations file][config-file]
