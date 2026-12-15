@@ -28,7 +28,9 @@ class SMAC2Environment(MARLEnvironment):
                     "10gen_zerg": ["zergling", "hydralisk", "baneling"],
                 }[self.task],
                 "weights": [0.45, 0.45, 0.1],
-                "exception_unit_types": (["medivac"] if self.task == "10gen_terran" else []),
+                "exception_unit_types": (
+                    ["medivac"] if self.task == "10gen_terran" else []
+                ),
                 "observe": True,
             },
             "start_positions": {
